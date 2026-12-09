@@ -118,7 +118,7 @@ const server = new DiscServer({
 });
 ```
 
-When enabled, Disc watches both files via `Deno.watchFs`. After a debounce window (`reloadDebounceMs`, default 500 ms) collapses the burst of events that renewal tools emit when they write the key and cert back-to-back, the server:
+When enabled, Disc watches both files via `Ende.watchFs`. After a debounce window (`reloadDebounceMs`, default 500 ms) collapses the burst of events that renewal tools emit when they write the key and cert back-to-back, the server:
 
 1. Validates the new files have intact PEM envelopes.
 2. Drains in-flight requests on the existing TLS listener.

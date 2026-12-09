@@ -204,7 +204,7 @@ The live schema diff watches your project’s `dbschema/default.disc` file in re
 
 **Parse errors.** If the on-disk SDL fails to parse mid-edit, the page surfaces every parse error with line numbers in a yellow banner instead of pretending the diff is "clean". The watcher keeps retrying so the page heals as soon as you save valid SDL.
 
-**Lifecycle.** The watcher uses `Deno.watchFs` on the SDL file’s parent directory and coalesces filesystem events through a 250ms debounce -- a single editor save typically fires 3-4 raw events, which would otherwise trigger four redundant SSE frames. When the client closes the EventSource (page navigation, browser tab close), the watcher tears down automatically.
+**Lifecycle.** The watcher uses `Ende.watchFs` on the SDL file’s parent directory and coalesces filesystem events through a 250ms debounce -- a single editor save typically fires 3-4 raw events, which would otherwise trigger four redundant SSE frames. When the client closes the EventSource (page navigation, browser tab close), the watcher tears down automatically.
 
 **Auth.** The `/admin/schema-watch` and `/admin/schema-apply` routes are gated by the same auth gate as `/query`. When `requireAuth` is on (recommended for production), only requests with a valid `Authorization: Bearer <JWT>` header reach the handler. In permissive (default-dev) mode the routes are reachable without authentication -- pair `requireAuth=true` with a deployed admin UI.
 

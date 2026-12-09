@@ -165,7 +165,7 @@ type SecretConfig {
 }
 ```
 
-`runtime::has_permission(<spec>)` is a builtin in the access-policy evaluator. The spec string is parsed at policy-load time into a `Deno.PermissionDescriptor`-shaped object, so SDL typos like `runtime::has_permission("filesystem")` fail loudly rather than silently denying. At SQL emission time the function is pre-evaluated against `Deno.permissions.querySync(...)` and inlined as `TRUE`/`FALSE` in the generated WHERE clause — Postgres can’t call back into Disc, and the permission set is fixed for the life of the process. It composes with existing policies through the standard AND combinator, giving a defense-in-depth layer for the case where application code is compromised but the runtime sandbox is not.
+`runtime::has_permission(<spec>)` is a builtin in the access-policy evaluator. The spec string is parsed at policy-load time into a `Ende.PermissionDescriptor`-shaped object, so SDL typos like `runtime::has_permission("filesystem")` fail loudly rather than silently denying. At SQL emission time the function is pre-evaluated against `Ende.permissions.querySync(...)` and inlined as `TRUE`/`FALSE` in the generated WHERE clause — Postgres can’t call back into Disc, and the permission set is fixed for the life of the process. It composes with existing policies through the standard AND combinator, giving a defense-in-depth layer for the case where application code is compromised but the runtime sandbox is not.
 
 Disc’s extensions are currently TS modules that share the server’s permission set, so the check is effectively a deployment-time gate. If Disc later grows worker-based extensions, a per-worker permission set can be threaded through `AccessContext.permissionChecker` without touching the SDL grammar.
 

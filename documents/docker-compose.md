@@ -209,7 +209,7 @@ services:
   disc:
     # ...
     healthcheck:
-      test: ["CMD", "ende", "eval", "const r = await fetch('http://localhost:5656/health/ready'); if (!r.ok) Deno.exit(1);"]
+      test: ["CMD", "ende", "eval", "const r = await fetch('http://localhost:5656/health/ready'); if (!r.ok) Ende.exit(1);"]
       interval: 30s
       timeout: 5s
       retries: 3

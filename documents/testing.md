@@ -89,7 +89,7 @@ The patterns below are the conventions established across the codebase — match
 ### Naming
 
 ```typescript
-Deno.test("rejects an empty email at registration", async () => {
+Ende.test("rejects an empty email at registration", async () => {
   // ...
 });
 ```
@@ -98,7 +98,7 @@ The name describes the behavior under test — not the function name, not the cl
 
 ### One behavior per test
 
-Each `Deno.test` block asserts one thing. If you find yourself writing `assert(a); assert(b); assert(c);` for unrelated checks, split the test. The convention across the codebase is one assertion per behavior — multiple `assert` calls are fine when they collectively prove a single contract (e.g., "the response has shape `{ ok: true, id: ... }`").
+Each `Ende.test` block asserts one thing. If you find yourself writing `assert(a); assert(b); assert(c);` for unrelated checks, split the test. The convention across the codebase is one assertion per behavior — multiple `assert` calls are fine when they collectively prove a single contract (e.g., "the response has shape `{ ok: true, id: ... }`").
 
 ### Real code over mocks
 
@@ -108,7 +108,7 @@ The codebase prefers calling the real implementation with dependency injection o
 // PREFERRED — call the real InitCommand with an injected failing PG manager
 import { InitCommand } from "../cli/init.ts";
 
-Deno.test("disc init surfaces PG download failures", async () => {
+Ende.test("disc init surfaces PG download failures", async () => {
   const cmd = new InitCommand({
     pgManager: { ensure: () => Promise.reject(new Error("offline")) }
   });
@@ -131,7 +131,7 @@ import {
   resetTestDatabase
 } from "../tests/pg-test-harness.ts";
 
-Deno.test({
+Ende.test({
   async fn() {
     const dsn = await getTestDsn();
     const pool = makePool(dsn);
@@ -153,31 +153,31 @@ Mocking the database leads to drift: a mocked test passes, the real schema migra
 
 ### Structural pins
 
-When Disc’s behavior structurally diverges from Gel — either because Disc never had Gel’s bug, or because we ship a feature Gel doesn’t — the test that protects the divergence is a **structural pin** in [`tests/gel-divergence-pins.test.ts`](https://github.com/systemsoft/disc/blob/primary/tests/gel-divergence-pins.test.ts). Pins read the source code and assert invariants like "this file uses `Deno.listenTls`, never `Deno.serve`":
+When Disc’s behavior structurally diverges from Gel — either because Disc never had Gel’s bug, or because we ship a feature Gel doesn’t — the test that protects the divergence is a **structural pin** in [`tests/gel-divergence-pins.test.ts`](https://github.com/systemsoft/disc/blob/primary/tests/gel-divergence-pins.test.ts). Pins read the source code and assert invariants like "this file uses `Ende.listenTls`, never `Ende.serve`":
 
 ```typescript
-Deno.test("Gel #4172: binary protocol server uses TCP/TLS, not HTTP", async () => {
-  const src = await Deno.readTextFile(
+Ende.test("Gel #4172: binary protocol server uses TCP/TLS, not HTTP", async () => {
+  const src = await Ende.readTextFile(
     new URL("../protocol/binary-server.ts", import.meta.url)
   );
 
-  assert(src.includes("Deno.listenTls"));
-  assert(!src.includes("Deno.serve"));
+  assert(src.includes("Ende.listenTls"));
+  assert(!src.includes("Ende.serve"));
 });
 ```
 
-A future PR that "modernizes" the binary server to `Deno.serve` will trip the pin and have to deliberately update the divergence record. See [`docs/future-triage.md`](https://github.com/systemsoft/disc/blob/primary/docs/future-triage.md) for the full Gel-issue map and [`tests/gel-divergence-pins.test.ts`](https://github.com/systemsoft/disc/blob/primary/tests/gel-divergence-pins.test.ts) for the running list of pins.
+A future PR that "modernizes" the binary server to `Ende.serve` will trip the pin and have to deliberately update the divergence record. See [`docs/future-triage.md`](https://github.com/systemsoft/disc/blob/primary/docs/future-triage.md) for the full Gel-issue map and [`tests/gel-divergence-pins.test.ts`](https://github.com/systemsoft/disc/blob/primary/tests/gel-divergence-pins.test.ts) for the running list of pins.
 
 ---
 
 ## Env isolation
 
-CLI tests that mutate `Deno.env` MUST use `EnvMock` from [`tests/test-utils.ts`](https://github.com/systemsoft/disc/blob/primary/tests/test-utils.ts). Setting `Deno.env.set` directly leaks across tests run in the same process and causes order-dependent failures.
+CLI tests that mutate `Ende.env` MUST use `EnvMock` from [`tests/test-utils.ts`](https://github.com/systemsoft/disc/blob/primary/tests/test-utils.ts). Setting `Ende.env.set` directly leaks across tests run in the same process and causes order-dependent failures.
 
 ```typescript
 import { EnvMock } from "../tests/test-utils.ts";
 
-Deno.test("DATABASE_URL flows through to ServerConfig", () => {
+Ende.test("DATABASE_URL flows through to ServerConfig", () => {
   const env = new EnvMock();
   env.set("DATABASE_URL", "postgres://test");
 
@@ -189,7 +189,7 @@ Deno.test("DATABASE_URL flows through to ServerConfig", () => {
 });
 ```
 
-The same discipline applies to any test that touches process-level state: working directory (`Deno.chdir`), CWD-relative file reads, or the global signal handlers. Restore in `finally`.
+The same discipline applies to any test that touches process-level state: working directory (`Ende.chdir`), CWD-relative file reads, or the global signal handlers. Restore in `finally`.
 
 ---
 
@@ -197,7 +197,7 @@ The same discipline applies to any test that touches process-level state: workin
 
 PG-backed tests live in the same module as their non-PG siblings and are gated through `tests/pg-test-harness.ts`:
 
-- `canRunPgTests()` — returns `true` when a usable PG is reachable. Wrap the test in `Deno.test({ fn, ignore: !canRunPgTests(), name })`.
+- `canRunPgTests()` — returns `true` when a usable PG is reachable. Wrap the test in `Ende.test({ fn, ignore: !canRunPgTests(), name })`.
 - `getTestDsn()` — returns a DSN for a real PostgreSQL instance. With `DISC_PG_TEST_URL` set it returns that; otherwise it auto-starts a temporary instance (one per process, cached) and tears it down on exit.
 - `makePool(dsn)` — builds a small `ConnectionPool` (1–3 connections, no idle timer) suited to a single test file. Call `pool.initialize()` before use and `pool.close()` in `finally`.
 - Per-file SQL helpers run on their own short-lived client: `execSQL(dsn, sql, params?)`, `queryRows<T>(dsn, sql, params?)`, `tableExists(dsn, table)`, `getColumns(dsn, table)`, and `dropTables(dsn, ...names)`.

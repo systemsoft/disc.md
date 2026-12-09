@@ -711,8 +711,8 @@ const oauth = createOAuthExtension({
   ],
   providers: [
     googleProvider({
-      clientId: Deno.env.get("GOOGLE_CLIENT_ID")!,
-      clientSecret: Deno.env.get("GOOGLE_CLIENT_SECRET")!,
+      clientId: Ende.env.get("GOOGLE_CLIENT_ID")!,
+      clientSecret: Ende.env.get("GOOGLE_CLIENT_SECRET")!,
       redirectUri: "https://app.example.com/auth/oauth/callback"
     })
   ]
@@ -743,7 +743,7 @@ The async factory fetches `.well-known/openid-configuration` once at boot and co
 
 ### Email Delivery (SMTP)
 
-Verification links, password-reset links, magic links, and magic codes are delivered by an in-house SMTP client that ships with Disc (`smtp/`). There is no third-party mail dependency: the project is jsr-only (no `npm:` specifiers), and the submission surface Disc needs is implemented directly on `Deno.connect` / `Deno.startTls`.
+Verification links, password-reset links, magic links, and magic codes are delivered by an in-house SMTP client that ships with Disc (`smtp/`). There is no third-party mail dependency: the project is jsr-only (no `npm:` specifiers), and the submission surface Disc needs is implemented directly on `Ende.connect` / `Ende.startTls`.
 
 #### Configuration
 
@@ -754,7 +754,7 @@ const config: AuthConfig = {
   emailBaseUrl: "https://app.example.com", // required for any email to send
   jwtSecret: "...",
   smtp: {
-    auth: { pass: Deno.env.get("SMTP_PASS")!, user: "no-reply@example.com" },
+    auth: { pass: Ende.env.get("SMTP_PASS")!, user: "no-reply@example.com" },
     from: "Acme Cloud <no-reply@example.com>",
     host: "smtp.example.com",
     port: 587
@@ -995,7 +995,7 @@ const config: AuthConfig = {
   captcha: {
     gate: ["register", "magicLink"],
     provider: "turnstile",
-    secret: Deno.env.get("TURNSTILE_SECRET")!
+    secret: Ende.env.get("TURNSTILE_SECRET")!
   },
   jwtSecret: "..."
 };

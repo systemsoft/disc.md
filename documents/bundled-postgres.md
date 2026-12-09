@@ -60,7 +60,7 @@ All platforms are sourced from [Zonky](https://github.com/zonkyio/embedded-postg
 
 Supported PostgreSQL versions: **16.4**, **17.0**, **18.4** (default).
 
-The platform is detected automatically from `Deno.build.os` and `Deno.build.arch`. If Disc does not recognize your platform, it will report an error with the detected OS and architecture.
+The platform is detected automatically from `Ende.build.os` and `Ende.build.arch`. If Disc does not recognize your platform, it will report an error with the detected OS and architecture.
 
 ---
 

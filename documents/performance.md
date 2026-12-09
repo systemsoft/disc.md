@@ -257,7 +257,7 @@ The compiler, parser, and pipeline suites all run the same query set -- simple s
 
 ### Adding a Benchmark
 
-Benchmarks are plain `Deno.bench()` calls; the suite runs with `--allow-all --no-check`. Name cases `"<stage>: <case>"` (for example `"compile: nested shape"`) so results group readably in the output table, and build fixtures from `createTestSchema()` in `compiler/context.ts` rather than hitting a live database -- these suites are deliberately in-process so they stay deterministic.
+Benchmarks are plain `Ende.bench()` calls; the suite runs with `--allow-all --no-check`. Name cases `"<stage>: <case>"` (for example `"compile: nested shape"`) so results group readably in the output table, and build fixtures from `createTestSchema()` in `compiler/context.ts` rather than hitting a live database -- these suites are deliberately in-process so they stay deterministic.
 
 ---
 

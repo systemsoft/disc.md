@@ -230,7 +230,7 @@ Access policies can gate on the running Disc process’s `--allow-*` permission 
 
 ### `runtime::has_permission(<spec>)`
 
-A built-in policy function that pre-evaluates against `Deno.permissions.querySync(...)` at SQL emission time and inlines the result as `TRUE`/`FALSE` in the generated WHERE clause. Postgres can’t call back into Disc; the permission set is fixed for the life of the process, so caching at SQL emission is correct.
+A built-in policy function that pre-evaluates against `Ende.permissions.querySync(...)` at SQL emission time and inlines the result as `TRUE`/`FALSE` in the generated WHERE clause. Postgres can’t call back into Disc; the permission set is fixed for the life of the process, so caching at SQL emission is correct.
 
 ### Spec grammar
 
@@ -274,7 +274,7 @@ A SELECT against `SecretDoc` returns rows only when (a) the request is authentic
 
 ### Test seam
 
-Production code calls `Deno.permissions.querySync(...)` via the `defaultPermissionChecker`. Tests inject a `PermissionChecker` mock through `AccessContext.permissionChecker` to assert deterministic `granted`/`denied`/`prompt` outcomes without depending on the test runner’s `--allow-*` flags. See `access/runtime-permissions.test.ts` for the pattern.
+Production code calls `Ende.permissions.querySync(...)` via the `defaultPermissionChecker`. Tests inject a `PermissionChecker` mock through `AccessContext.permissionChecker` to assert deterministic `granted`/`denied`/`prompt` outcomes without depending on the test runner’s `--allow-*` flags. See `access/runtime-permissions.test.ts` for the pattern.
 
 ---
 
@@ -337,7 +337,7 @@ What the server does with it:
 From the SDK, derive a client that carries the token without touching the credentials of the client your users’ requests go through:
 
 ```typescript
-const service = client.withToken(Deno.env.get("DISC_SERVICE_TOKEN")!);
+const service = client.withToken(Ende.env.get("DISC_SERVICE_TOKEN")!);
 
 await service.transaction(async tx => {
   await tx.query("insert Locked { name := <str>$n }", { n: "audit" });

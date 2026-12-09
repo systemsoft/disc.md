@@ -438,7 +438,7 @@ This is important in environments where timers would prevent garbage collection 
 `client.withToken(token)` returns a client that sends `token` as its bearer credential — for example a server’s [service credential](access-policies.md#:~:text=Service%20credential) (`DISC_SERVICE_TOKEN`). `client.withHeaders(headers)` returns one with extra custom headers. Both share the parent’s configuration (base URL, timeout, headers, retries, logger, schema epoch, and a generated client’s builders) but **not** its credentials: neither client’s `setAuthToken` affects the other. A `Transaction` uses the credential of the client that opened it, so concurrent callers with different identities each need their own client. Prefer this over mutating a shared client.
 
 ```typescript
-const service = client.withToken(Deno.env.get("DISC_SERVICE_TOKEN")!);
+const service = client.withToken(Ende.env.get("DISC_SERVICE_TOKEN")!);
 
 await service.transaction(async tx => {
   await tx.query("insert Locked { name := <str>$n }", { n: "audit" });
