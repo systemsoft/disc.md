@@ -429,7 +429,7 @@ Data migration files live alongside schema migrations in `dbschema/migrations/` 
 m<timestamp>_<name>.data.ts
 ```
 
-The timestamp must match the schema migration it pairs with. When the engine applies a schema migration, it automatically discovers and runs any data migration file with a matching timestamp.
+The timestamp orders the files; use the time you write one. `disc migrate` runs every file the database hasn’t recorded yet, oldest first, after the schema changes of the same run. A file runs once per database, also when the schema didn’t change. With `--schema <file>`, the directory is `migrations/` next to that file.
 
 ### Data Migration Structure
 
@@ -447,7 +447,6 @@ export default {
     ctx.log("Reverted role backfill");
   },
   name: "backfill_roles",
-  timestamp: "20240601T120000",
   async up(ctx) {
     // ctx.sql() executes raw SQL within the migration transaction
     await ctx.sql(`
@@ -473,9 +472,13 @@ The `ctx.edgeql()` method is reserved for future use. Currently, data migrations
 
 ### Data Migration Rules
 
-- Data migration `up()` runs inside the same transaction as the schema migration.
+- Data migration `up()` runs inside the same transaction as the schema migration, after its DDL: it sees new columns, and no longer sees dropped ones.
+- **A new database runs none of them.** Its first migration creates empty tables, so the files present are recorded without running; an old one may name columns the schema no longer has. Seed data doesn’t belong in a data migration.
+- A file that can’t be loaded, has no `up()` or has a malformed name stops `disc migrate` before it changes anything.
+- A file is remembered by its name: renaming one makes it run again. Once every database has run a file, you can delete it, but a rollback of its migration needs it.
+- `disc migrate --create` and `--dry-run` list the files that would run. `disc db push` leaves them for the next `disc migrate`.
 - If `up()` throws, the entire migration (schema + data) is rolled back.
-- The `down()` function is optional but recommended. Without it, the data migration cannot be rolled back.
+- The `down()` function is optional but recommended. `disc migrate --rollback` runs it before the rollback SQL, in the same transaction; without it, the rollback is refused. A `--dry-run` rollback names the files and doesn’t run `down()`.
 - Data migrations cannot be squashed (see below).
 
 ## Squashing
@@ -631,7 +634,8 @@ Disc persists migration state in two PostgreSQL tables, created automatically wh
 | `rollback_sql`   | `TEXT[]`               | Array of DDL statements to undo this migration                               |
 | `checksum`       | `TEXT NOT NULL`        | Content checksum for integrity verification                                  |
 | `created_at`     | `TIMESTAMPTZ NOT NULL` | When the migration was generated                                             |
-| `data_migration` | `BOOLEAN NOT NULL`     | Whether this migration has an associated data migration                      |
+| `data_migration` | `BOOLEAN NOT NULL`     | Whether this migration ran data migrations                                   |
+| `data_migrations` | `TEXT[] NOT NULL`     | The data migration files recorded with it, run or (new database) not         |
 | `applied_order`  | `INTEGER NOT NULL`     | Monotonic apply order (backfilled from `applied_at` for older instances)     |
 | `schema_modules` | `JSONB`                | Serialized schema modules, used to reconstruct the baseline on the next diff |
 
@@ -1016,14 +1020,7 @@ The migration table tracks _what’s applied_ to the database, not _what’s in 
 
 ### Recipe: combining migrations + data transformations
 
-Schema changes and the data backfill that goes with them belong together. Disc’s data-migration system (see [Data Migrations](#:~:text=a%20production%20database.-,Data%20Migrations,-Schema%20(DDL)%20migrations)) links a `*.data.ts` file to a schema migration by timestamp:
-
-```bash
-disc migrate --create              # creates m20260507120000_add_user_status
-                                   #  (schema migration, recorded automatically)
-```
-
-Then write the matching data migration:
+Schema changes and the data backfill that goes with them belong together. Disc’s data-migration system (see [Data Migrations](#:~:text=a%20production%20database.-,Data%20Migrations,-Schema%20(DDL)%20migrations)) runs a `*.data.ts` file once per database, with the schema change it ships with. Edit the schema, and write the data migration next to it:
 
 ```typescript
 // dbschema/migrations/m20260507120000_add_user_status.data.ts
@@ -1032,14 +1029,13 @@ export default {
     await sql(`UPDATE users SET status = NULL WHERE status = 'active'`);
   },
   name: "Backfill user status",
-  timestamp: "20260507120000", // matches the schema migration
   async up({ sql }) {
     await sql(`UPDATE users SET status = 'active' WHERE status IS NULL`);
   }
 };
 ```
 
-The next `disc migrate` runs the schema migration first, then the matching data migration — both inside the same PG transaction. If the data migration throws, the entire migration rolls back atomically.
+The next `disc migrate` runs the schema migration first, then the data migration — both inside the same PG transaction. If the data migration throws, the entire migration rolls back atomically.
 
 ### Recipe: rolling back a feature branch’s migrations
 

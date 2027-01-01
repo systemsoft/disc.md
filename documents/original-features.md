@@ -93,7 +93,7 @@ The admin UI (`docs/admin-ui.md`) covers schema browser, data viewer, query edit
 
 Reference: `docs/admin-ui.md` ("Diff"). Source: `server/admin/schema-{diff,watch,apply}.ts`, `ui/src/routes/diff/+page.svelte`.
 
-Watches `.disc` files in real time and shows the unsaved-but-edited schema next to the currently applied schema as a visual diff (added types in green, removed in red, modified with side-by-side property lists). An "apply" button generates and runs the migration in-line. The watcher’s events are streamed over SSE at `/admin/schema-watch`; `POST /admin/schema-apply` runs through `SchemaManager.applySchema()` — the same engine path the CLI’s `disc migrate` uses — so the unsafe/ambiguous-op gate composes for free (it primes the applied-schema baseline first so drops aren’t misread as additive).
+Watches `.disc` files in real time and shows the unsaved-but-edited schema next to the currently applied schema as a visual diff (added types in green, removed in red, modified with side-by-side property lists). An "apply" button generates and runs the migration in-line. The watcher’s events are streamed over SSE at `/admin/schema-watch`; `POST /admin/schema-apply` runs through `SchemaManager.applySchema()` — the same engine path the CLI’s `disc migrate` uses — so the unsafe/ambiguous-op gate composes for free (it compares with the migration record, so drops aren’t misread as additive, and a migration applied from the CLI isn’t applied again).
 
 Gel-UI shows applied schema only; you switch to your editor and CLI to make changes.
 

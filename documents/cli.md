@@ -174,11 +174,11 @@ The "Schema status" line is a drift check: `disc migrate --status` parses the SD
 
 ```
 ⚠ Detected 1 active Disc server connection(s) on this database.
-  Migrate will succeed, but the server’s in-memory schema cache will be stale until reload.
-  Trigger a schema reload (admin UI Diff page → Apply, or restart the server) after migration.
+  It reloads its schema within seconds of the migration. A server of an older version, or one
+  given its schema in code, needs a restart.
 ```
 
-The migration still proceeds — this is an advisory, not a refusal. After applying, trigger a schema reload via the admin UI’s Diff page (Apply Migration), or restart the server. Best-effort: silently no-ops if `pg_stat_activity` is restricted on the deployment. ([gh/geldata#9034](https://github.com/geldata/gel/issues/9034))
+The migration still proceeds — this is an advisory, not a refusal. A server started by `disc serve` checks the migration record every second and reloads the schema it holds, access policies included; until then, a query may fail on a column that is already gone. Live data subscriptions cover a new type only after a restart. Best-effort: silently no-ops if `pg_stat_activity` is restricted on the deployment. ([gh/geldata#9034](https://github.com/geldata/gel/issues/9034))
 
 **Rollback safety:** Rollback is a destructive operation. Rolling back a `DROP TABLE` migration cannot restore lost data. The `--force` flag is required to acknowledge this risk.
 
