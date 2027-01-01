@@ -765,6 +765,12 @@ A typical workflow:
 
 If you use `disc watch` during development, both migrations and codegen can run automatically when schema files change.
 
+### Detecting an outdated client
+
+The TypeScript client carries a hash of the schema it was generated from (`DiscClient.SCHEMA_EPOCH`) and sends it with each query; `disc migrate` records the same hash. When the server’s schema is another one, the client logs a warning that says whether the changes are compatible or breaking, and calls `onSchemaMismatch` if you configured it. A schema the server has no record of is reported to `onSchemaMismatch` as `"unknown"`, without a warning. That includes one replaced by a migrate that changed no table, such as an edit to an access policy.
+
+Up to v2026.12.12 the hash only depended on the number of modules, so no difference was ever found. Regenerate clients from before that; until then they are reported as `"unknown"`, or as up to date by an older server. Databases need nothing: the next `disc migrate` updates the record.
+
 ## Architecture & Language Targets
 
 Codegen runs on a language-neutral **intermediate representation (IR)**. The schema is transformed once into the IR, and one emitter per target language turns the IR into source — so everything above (interfaces, insert/update/filter types, query builders, the typed client) is produced by the TypeScript emitter consuming that IR. Adding a language is "write one emitter," no change to the schema analysis.
