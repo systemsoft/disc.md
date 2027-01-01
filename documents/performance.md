@@ -136,7 +136,7 @@ Caches are flushed on schema reload (SIGHUP, `disc migrate`, or admin-UI schema 
 
 ## Connection Pool
 
-The PostgreSQL connection pool (`lib/connection-pool.ts`) sizes itself between `minConnections` (default 2) and `maxConnections` (default 10 inside the library, 100 on the server). The server’s pool is configured via `DISC_MAX_CONNECTIONS`, and it is the pool the query handler and open transactions draw from — an open transaction pins one connection until it commits or rolls back. The cap is enforced under concurrent load: callers beyond it queue (up to `maxWaitQueueSize`, each for at most `connectionTimeout`) rather than opening extra connections, and past the queue limit `acquire()` throws `Connection pool wait queue is full`.
+The PostgreSQL connection pool (`lib/connection-pool.ts`) sizes itself between `minConnections` (default 2) and `maxConnections` (default 10 inside the library, 40 on the server). The server’s pool is configured via `DISC_MAX_CONNECTIONS`, and it is the pool the query handler and open transactions draw from — an open transaction pins one connection until it commits or rolls back. The cap is enforced under concurrent load: callers beyond it queue (up to `maxWaitQueueSize`, 1000 by default, each for at most `connectionTimeout`) rather than opening extra connections, and past the queue limit `acquire()` throws `Connection pool wait queue is full`.
 
 ### Sizing
 

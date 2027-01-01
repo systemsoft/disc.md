@@ -17,7 +17,7 @@ No restart is required for most infrastructure changes — redeploy the containe
 | `DATABASE_URL`                | `postgresql://localhost:5432/disc` | PostgreSQL connection string. Overrides the bundled instance DSN when set.                                                                     |
 | `DISC_HOST`                   | `localhost`                        | IP address or hostname the HTTP server binds to. Set to `0.0.0.0` to accept external connections.                                              |
 | `DISC_PORT`                   | `5656`                             | TCP port the HTTP server listens on.                                                                                                           |
-| `DISC_MAX_CONNECTIONS`        | `100`                              | Maximum number of PostgreSQL connections in the connection pool that serves `/query` and transactions. Open transactions pin a connection each. |
+| `DISC_MAX_CONNECTIONS`        | `40`                               | Maximum number of PostgreSQL connections in the connection pool that serves `/query` and transactions. Open transactions pin a connection each. |
 | `DISC_MAX_REQUEST_BODY_BYTES` | `4194304` (4 MiB)                  | Cap on the `POST /query` body; larger bodies are HTTP 413. A `disc.toml` `[server] max_request_body_bytes` takes precedence. Raise it for large `bytes` payloads (base64 inflates by 4/3, so the default holds about 3 MiB of raw bytes per request). |
 | `DISC_REQUEST_TIMEOUT`        | `30000`                            | Per-request timeout in milliseconds. Requests exceeding this limit return HTTP 408.                                                            |
 | `DISC_ENABLE_CORS`            | `true`                             | Enable CORS headers on all responses. Set to `false` when behind a proxy that manages CORS.                                                    |
@@ -264,7 +264,7 @@ DISC_MAX_CONNECTIONS * disc_instance_count <= pg_max_connections - 5
 
 **PgBouncer:** For high-concurrency deployments, place PgBouncer in transaction mode between Disc and PostgreSQL. Set `DISC_MAX_CONNECTIONS` to the PgBouncer pool size and configure PgBouncer’s `max_client_conn` to match your PostgreSQL limit.
 
-**What happens at the cap.** `DISC_MAX_CONNECTIONS` is enforced even under a cold burst of concurrent requests: callers beyond the cap queue for a free connection (up to 50 waiters, 30 s each) instead of opening extra connections. Past `DISC_MAX_CONNECTIONS + 50` concurrent callers the request fails with `Connection pool wait queue is full`. Open transactions pin a connection from this pool until they commit or roll back, so size the pool for your peak concurrent transactions plus your peak concurrent queries. The bundled PostgreSQL is configured with `max_connections = 100` (50 on hosts with less than 1 GiB of RAM).
+**What happens at the cap.** `DISC_MAX_CONNECTIONS` is enforced even under a cold burst of concurrent requests: callers beyond the cap queue for a free connection (up to 1000 waiters, 30 s each) instead of opening extra connections. Past `DISC_MAX_CONNECTIONS + 1000` concurrent callers the request fails with `Connection pool wait queue is full`. Open transactions pin a connection from this pool until they commit or roll back, so size the pool for your peak concurrent transactions plus your peak concurrent queries. The bundled PostgreSQL is configured with `max_connections = 100` (50 on hosts with less than 1 GiB of RAM).
 
 ---
 
