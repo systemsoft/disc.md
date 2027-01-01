@@ -475,7 +475,7 @@ select (
 ) { number };
 ```
 
-A shape applies to any parenthesized select, including one with its own `with`: `select (select User filter .email = <str>$e) { name }` and `select (with x := <str>$e select User filter .email = x) { name }` both mean `select User { name } filter .email = …`, and an outer shape replaces an inner one. A path from a `with`-bound select, update or delete used as a single value must be provably one (see [Insert with Links](#:~:text=A%20single%20link%20holds%20one%20object)).
+A shape applies to any parenthesized select, including one with its own `with`: `select (select User filter .email = <str>$e) { name }` and `select (with x := <str>$e select User filter .email = x) { name }` both mean `select User { name } filter .email = …`, and an outer shape replaces an inner one. A path continues from one as well — `(select User filter .email = <str>$e).name` — and from an id cast: `(<User><uuid>$id).name`, which raises when no such object exists. A path from a `with`-bound select, update or delete used as a single value must be provably one (see [Insert with Links](#:~:text=A%20single%20link%20holds%20one%20object)).
 
 ### Update All Matching Objects
 
@@ -1027,11 +1027,24 @@ ON CONFLICT (program_id, object_id) DO NOTHING RETURNING id
 ```
 
 - **Response:** `[{ "id": "…" }, …]` — one entry per row actually inserted, never the inserted properties. With `unless conflict on (…)`, rows that already existed are absent, so re-running the same request is a no-op that answers `[]` and raises nothing.
-- **Iterators:** `json_array_unpack(…)`, `array_unpack(<array<T>>$xs)`, `range_unpack(…)` (integer ranges), or a subquery. The body is one `insert` (no multi-link assignment) or a `select`. `update`/`delete` bodies are not supported — use one statement with `filter .id in array_unpack(<array<uuid>>$ids)` instead.
+- **Iterators:** `json_array_unpack(…)`, `array_unpack(<array<T>>$xs)`, `range_unpack(…)` (integer ranges), or a subquery. The body is one `insert` (no multi-link assignment), an `update` or `delete` (see below), or a `select`.
 - **JSON casts:** `<str>item['k']` gives the string without quotes; `<array<str>>item['parents']` keeps order and round-trips `[]`; bytes go in as base64 text and are decoded with `std::base64_decode(<str>…)` (see [Casting from JSON](#:~:text=Casting%20from%20JSON)). A row missing a key raises `JSON index 'k' is out of bounds`, which rejects the statement; a key present with `null` is empty, and `<str>json_get(item, 'k')` reads a key a row may leave out.
 - **`with` bindings** are visible in the body, including an object selected once: `with prog := (select Program filter .id = <uuid>$p) for … union (insert GitObject { program := prog, … })`.
 - **Size:** the request body is capped at 4 MiB by default (about 3 MiB of raw bytes as base64); raise `DISC_MAX_REQUEST_BODY_BYTES` or chunk.
 - **Policies:** the insert policy applies to the body exactly as to a bare insert.
+- **Selecting the result:** `select (for … union (insert …)) { id, name }`, or a `with` binding of the loop, shapes the inserted rows like those of a single `insert`.
+
+An `update` or `delete` body makes per-row changes in one statement too, `UPDATE … FROM` and `DELETE … USING` the iterator:
+
+```edgeql
+for item in json_array_unpack(<json>$rows)
+union (
+  update CommitStatus filter .id = <uuid>item['id']
+  set { superseded := <datetime>item['at'] }
+);
+```
+
+An object several rows match is changed once, by one of them. The update can’t assign a multi link, nor an insert to a link.
 
 ### `FOR` with Subquery
 
