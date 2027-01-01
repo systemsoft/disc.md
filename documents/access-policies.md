@@ -278,12 +278,29 @@ Production code calls `Ende.permissions.querySync(...)` via the `defaultPermissi
 
 ---
 
+## Deny by Default
+
+A type without an access policy is open to everyone who can reach the server, even with policies enabled. To close such types instead, so that forgetting a policy hides a type rather than exposing it:
+
+```bash
+disc serve --enable-access-policies --deny-by-default
+# or
+export DISC_ENABLE_ACCESS_POLICIES=true
+export DISC_DENY_BY_DEFAULT=true
+```
+
+Reads of a type without policies then find nothing, also through links and in subqueries; updates and deletes reach nothing, and an insert is refused. The [service credential](#:~:text=Service%20credential) and an administrator’s bypass still reach everything, and the conditions of other types’ policies may still read the type.
+
+It is off by default. The server refuses to start with it on and access policies off, and a change needs a restart. Before turning it on, give each type your users query directly a policy, such as `access policy everyone_reads allow select using (true);`.
+
+---
+
 ## Evaluation Order
 
 For each operation (`select`, `insert`, `update`, `delete`), a type’s policies decide object by object, as in Gel:
 
-1. **No policies on the type** — the `defaultAllow` setting decides. The server runs with `defaultAllow: true`, so a type without policies is unrestricted.
-2. **Allow policies form a union.** An object is accessible when at least one `allow` policy for the operation applies to it: its `when` and `using` both hold (a policy with neither applies to every object). When the type has policies but none allows the operation, nothing is accessible — `defaultAllow` is not consulted.
+1. **No policies on the type** — everyone may read and write it, unless the server [denies by default](#:~:text=Deny%20by%20default).
+2. **Allow policies form a union.** An object is accessible when at least one `allow` policy for the operation applies to it: its `when` and `using` both hold (a policy with neither applies to every object). When the type has policies but none allows the operation, nothing is accessible, whatever the default.
 3. **Deny policies subtract.** An object a `deny` policy for the operation applies to is removed, even if an allow covers it. For a select, update or delete the deny becomes a filter, so an unconditional deny leaves nothing to read or modify, without an error; for an insert or update, the write check fails each object it applies to.
 
 Conditions are decided for each object by PostgreSQL, never in memory: an SDL `using` or `when` compiles through the query compiler, so it can follow links and backlinks, call functions and read globals. The objects a condition reads are not narrowed by their own types’ policies.

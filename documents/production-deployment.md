@@ -26,6 +26,7 @@ No restart is required for most infrastructure changes — redeploy the containe
 | `DISC_JWT_SECRET`             | _(none)_                           | Secret used to sign and verify JWT tokens. Required to enable authentication. Must be at least 32 characters.                                  |
 | `DISC_ENABLE_AUTH`            | _(auto)_                           | Explicitly enable (`true`) or disable (`false`) the auth subsystem. When unset, auth is enabled automatically if `DISC_JWT_SECRET` is present. |
 | `DISC_ENABLE_ACCESS_POLICIES` | _(none)_                           | Set to `true` to enforce object-level access policies defined in SDL. Requires the `full` protocol handler (the default).                       |
+| `DISC_DENY_BY_DEFAULT`        | `false`                            | With access policies on, `true` closes types that have no policy to everyone but the service credential. See [Deny by Default](access-policies.md#:~:text=Deny%20by%20Default). |
 | `DISC_SERVICE_TOKEN`          | _(none)_                           | Static bearer token for a trusted backend; bypasses access policies on `/query` and `/transaction/*`. At least 32 bytes or the server refuses to start. Env/CLI only. See [Service credential](#:~:text=Service%20credential%20for%20backends). |
 | `DISC_CACHE_MAX_SIZE`         | `1000`                             | Maximum number of entries in the query compilation and parse caches combined. Reduce on memory-constrained hosts.                              |
 | `DISC_SLOW_QUERY_MS`          | `1000`                             | Queries exceeding this threshold (in milliseconds) are logged as slow queries. Set to `0` to disable.                                          |
@@ -919,6 +920,7 @@ Before going live, verify each item:
 - [ ] `DISC_RATE_LIMIT_RPM` is set to a value appropriate for your traffic pattern
 - [ ] `DISC_CORS_ORIGINS` is restricted to your application’s domains; not left as wildcard in production
 - [ ] `DISC_ENABLE_ACCESS_POLICIES=true` if serving multiple tenants or users with different data access rights
+- [ ] `DISC_DENY_BY_DEFAULT=true` with it, so a type without a policy is closed rather than open
 - [ ] `DISC_ENABLE_METRICS=false` (default) or the `/metrics` endpoint is firewalled from public access
 - [ ] `DISC_LOG_LEVEL=WARN` in production to avoid logging sensitive query content
 - [ ] `DATABASE_URL` credentials use a dedicated database user with only the required privileges; not the PostgreSQL superuser

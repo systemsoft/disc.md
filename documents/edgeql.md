@@ -28,6 +28,7 @@ EdgeQL is the query language for Disc. It compiles to PostgreSQL SQL under the h
 - [`DESCRIBE`](#:~:text=its%20own%20subtypes.-,DESCRIBE,-Introspect%20schema%20information)
 - [`EXPLAIN`](#:~:text=other%20schema%20objects.-,EXPLAIN,-Analyze%20query%20execution)
 - [`CONFIGURE`](#:~:text=User%20%7B%20email%2C%20name%20%7D%3B-,CONFIGURE,-Set%20configuration%20parameters)
+- [`ADMINISTER`](#:~:text=Maintain%20the%20database)
 - [`SET GLOBAL`](#:~:text=under%20the%20hood.-,SET%20GLOBAL,-Set%20global%20session)
 - [Functions](#:~:text=__%3Cname%3E.-,Functions,-EdgeQL%20includes%20a)
 
@@ -1874,6 +1875,23 @@ Only these keys are accepted; any other is a `ConfigurationError` (HTTP `400`, `
 | `max_connections`           | Maximum concurrent connections                   |
 
 These map to PostgreSQL settings under the hood (`configure system` and `configure instance` are `ALTER SYSTEM SET`, `configure database` is `ALTER DATABASE SET` on the current database; `reset` is the matching `RESET`). Nothing that holds a secret, names a file or command, or controls logging, networking or replication is configurable.
+
+---
+
+## `ADMINISTER`
+
+Maintain the database. `statistics_update` collects the statistics PostgreSQL plans queries from (its `ANALYZE`) at once, instead of when autovacuum next gets to a table:
+
+```edgeql
+administer statistics_update(Commit, TreeEntry);
+
+# Every table
+administer statistics_update();
+```
+
+A type stands for its own table, those of its multi links, and those of its subtypes. Run it after a bulk load; it reads a sample of each table and blocks neither reads nor writes. It is the only command: Gel’s `vacuum` and the rest are not supported, as autovacuum reclaims space.
+
+It takes the same administrators as persistent `configure` (see [Who may configure](#:~:text=Who%20may%20configure)); anyone else gets a `DisabledCapabilityError` (HTTP `403`). A read-only server refuses it.
 
 ---
 

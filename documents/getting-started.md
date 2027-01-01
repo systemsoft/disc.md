@@ -213,6 +213,7 @@ The server starts on `http://localhost:5656` by default. It automatically starts
 | `--jwt-secret <key>`       | Enable authentication with this signing key |
 | `--enable-auth`            | Enable the auth subsystem                   |
 | `--enable-access-policies` | Enable object-level access policies         |
+| `--deny-by-default`        | Close types without an access policy        |
 | `--tls-cert <path>`        | Path to TLS certificate for HTTPS           |
 | `--tls-key <path>`         | Path to TLS private key                     |
 

@@ -19,6 +19,7 @@ disc status   # Show instance status
 
 | Flag                       | Description                                 |
 | :------------------------- | :------------------------------------------ |
+| `--deny-by-default`        | Close types without an access policy        |
 | `--enable-access-policies` | Enable object-level access policies         |
 | `--enable-auth`            | Enable the auth subsystem                   |
 | `--host <host>`            | Bind address (default: `localhost`)         |
@@ -89,6 +90,7 @@ All server configuration can be set via environment variables. The `createServer
 
 | Variable                      | Default | Description                                                     |
 | :---------------------------- | :------ | :-------------------------------------------------------------- |
+| `DISC_DENY_BY_DEFAULT`        | `false` | Close types without an access policy                            |
 | `DISC_ENABLE_ACCESS_POLICIES` | (none)  | Enable SDL access policy enforcement                            |
 | `DISC_ENABLE_AUTH`            | (auto)  | Explicit auth toggle (`true`/`false`)                           |
 | `DISC_JWT_SECRET`             | (none)  | JWT signing secret. Enables auth when set.                      |
@@ -193,6 +195,7 @@ interface DiscServerOptions {
   corsOrigins?: string[];
   databases?: Record<string, string>;
   databaseUrl?: string; // default: "postgresql://localhost:5432/disc"
+  denyByDefault?: boolean; // close types without an access policy
   dryRun?: boolean; // skip write side-effects (test mode)
   enableAccessPolicies?: boolean;
   enableAuth?: boolean;

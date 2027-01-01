@@ -96,10 +96,20 @@ Look for these signals in the plan output:
 | :------------------------------ | :------------------------------------------------------------------------------------------ |
 | `Seq Scan` on a large table     | Missing or unused index. Add an index, or rewrite the predicate to be sargable.             |
 | `Hash Join` with high `Buckets` | Joining on an unindexed FK. Add an index on the link’s column.                              |
-| `actual rows >> rows`           | PostgreSQL’s row estimate is wrong; run `ANALYZE` on the table or check pg_stats freshness. |
+| `actual rows >> rows`           | PostgreSQL’s row estimate is wrong; run [`administer statistics_update(T)`](#:~:text=Statistics%20after%20a%20bulk%20load). |
 | Repeated `Index Scan` in a loop | N+1 from nested shapes. Hoist the inner query into a `WITH` block or denormalize.           |
 
 For complex EdgeQL with nested shapes, the generated SQL uses lateral subqueries; `EXPLAIN ANALYZE` reflects those as nested loops. That’s expected — the goal is not avoiding loops but ensuring each iteration uses an index.
+
+### Statistics after a bulk load
+
+PostgreSQL plans a query from statistics autovacuum collects in the background. Right after a large import it has none, and may scan whole tables until autovacuum gets there. Collect them yourself at the end of the import:
+
+```edgeql
+administer statistics_update(Commit, TreeEntry);
+```
+
+See [EdgeQL → ADMINISTER](edgeql.md#:~:text=Maintain%20the%20database) for who may run it.
 
 ---
 

@@ -203,6 +203,7 @@ disc serve [options]
 | `--jwt-secret <key>`       | JWT signing secret for authentication                                 |             |
 | `--enable-auth`            | Enable the authentication system                                      | `false`     |
 | `--enable-access-policies` | Enable object-level access policy enforcement                         | `false`     |
+| `--deny-by-default`        | Close types without an access policy (needs `--enable-access-policies`) | `false`   |
 | `--binary-port <port>`     | Start binary wire protocol server on this port                        |             |
 | `--tls-cert <path>`        | Path to TLS certificate file                                          |             |
 | `--tls-key <path>`         | Path to TLS private key file                                          |             |
@@ -250,6 +251,7 @@ disc serve --host 0.0.0.0
 - `DISC_JWT_SECRET` -- JWT signing secret
 - `DISC_ENABLE_AUTH` -- Set to `"true"` to enable auth
 - `DISC_ENABLE_ACCESS_POLICIES` -- Set to `"true"` to enable access policies
+- `DISC_DENY_BY_DEFAULT` -- Set to `"true"` to close types without an access policy
 - `DISC_TLS_CERT` -- Path to TLS certificate
 - `DISC_TLS_KEY` -- Path to TLS private key
 - `DATABASE_URL` -- PostgreSQL connection URL
@@ -1107,6 +1109,7 @@ When no `disc.toml` is found, commands fall back to the current directory name a
 | :---------------------------- | :------------------------------------------ | :-------------------------------- |
 | `DATABASE_URL`                | PostgreSQL connection string                | `migrate`, `serve`, `db` commands |
 | `DISC_CACHE_MAX_SIZE`         | Maximum query cache size                    | `serve`                           |
+| `DISC_DENY_BY_DEFAULT`        | Close types without a policy (`true`/`false`) | `serve`                         |
 | `DISC_ENABLE_ACCESS_POLICIES` | Enable access policies (`true`/`false`)     | `serve`                           |
 | `DISC_ENABLE_AUTH`            | Enable authentication (`true`/`false`)      | `serve`                           |
 | `DISC_ENABLE_METRICS`         | Enable Prometheus metrics endpoint          | `serve`                           |
